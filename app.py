@@ -44,7 +44,7 @@ if "favorites" not in st.session_state:
 # HEADER
 # ==========================================
 
-st.title("📰 NewPulse AI")
+("📰 NewPulse AI")
 st.subheader("Latest News + AI-Powered Summaries")
 
 st.write(
@@ -58,10 +58,32 @@ st.divider()
 # SIDEBAR
 # ==========================================
 
-st.sidebar.title("⚙️ News Settings")
+# INTERFACE LANGUAGE
+interface_language = st.sidebar.selectbox(
+    "🌐 Interface Language",
+    ["English", "Urdu"]
+)
+
+# MULTILINGUAL LABELS
+if interface_language == "Urdu":
+    labels = {
+        "settings": "⚙️ سیٹنگز",
+        "category": "📰 خبریں منتخب کریں",
+        "articles": "خبروں کی تعداد منتخب کریں",
+        "summary_language": "🌐 AI خلاصے کی زبان"
+    }
+else:
+    labels = {
+        "settings": "⚙️ News Settings",
+        "category": "📰 Choose Category",
+        "articles": "Number of Articles",
+        "summary_language": "🌐 AI Summary Language"
+    }
+    st.sidebar.title(labels["settings"]) 
+
 
 category = st.sidebar.selectbox(
-    "🗂️ Choose Category",
+    labels["category"],
     [
         "Top News",
         "Pakistan",
@@ -75,23 +97,33 @@ category = st.sidebar.selectbox(
 )
 
 number_of_articles = st.sidebar.slider(
-    "📰 Number of Articles",
+    labels["articles"],
     3,
     10,
     5
 )
 
 summary_language = st.sidebar.selectbox(
-    "🌐 AI Summary Language",
+    labels["summary_language"],
     ["English", "Urdu"]
 )
 
+
 st.sidebar.divider()
 
-st.sidebar.info(
-    "📰 News Source: Google News RSS\n\n"
-    "🤖 AI: Groq"
-)
+if interface_language == "Urdu":
+
+    st.sidebar.info(
+        "📰 خبروں کا ذریعہ: Google News RSS\n\n"
+        "🤖 AI: Groq"
+    )
+
+else:
+
+    st.sidebar.info(
+        "📰 News Source: Google News RSS\n\n"
+        "🤖 AI: Groq"
+    )
 
 
 # ==========================================
@@ -329,71 +361,71 @@ else:
 
         col1, col2, col3 = st.columns(3)
 
-with col1:
+        with col1:
 
-    if st.button(
-        "🤖 Summarize with AI",
-        key=f"summary_{index}"
-    ):
+                if st.button(
+                    "🤖 Summarize with AI",
+                    key=f"summary_{index}"
+                ):
 
-        with st.spinner(
-            "AI is preparing the summary..."
-        ):
+                    with st.spinner(
+                        "AI is preparing the summary..."
+                    ):
 
-            try:
+                        try:
 
-                if summary_language == "Urdu":
+                            if summary_language == "Urdu":
 
-                    language_instruction = (
-                        "Write the summary in simple Urdu. "
-                        "Use exactly 3 short bullet points."
-                    )
+                                language_instruction = (
+                                    "Write the summary in simple Urdu. "
+                                    "Use exactly 3 short bullet points."
+                                )
 
-                else:
+                            else:
 
-                    language_instruction = (
-                        "Write the summary in clear English. "
-                        "Use exactly 3 short bullet points."
-                    )
+                                language_instruction = (
+                                    "Write the summary in clear English. "
+                                    "Use exactly 3 short bullet points."
+                                )
 
-                response = client.chat.completions.create(
+                            response = client.chat.completions.create(
 
-                    model="openai/gpt-oss-20b",
+                                model="openai/gpt-oss-20b",
 
-                    messages=[
+                                messages=[
 
-                        {
-                            "role": "system",
-                            "content": (
-                                "You are a professional news assistant. "
-                                "Summarize only the information provided. "
-                                "Do not invent facts. "
-                                + language_instruction
+                                    {
+                                        "role": "system",
+                                        "content": (
+                                            "You are a professional news assistant. "
+                                            "Summarize only the information provided. "
+                                            "Do not invent facts. "
+                                            + language_instruction
+                                        )
+                                    },
+
+                                    {
+                                        "role": "user",
+                                        "content": (
+                                            f"News Title: {title}\n\n"
+                                            f"News Content: {clean_summary}"
+                                        )
+                                    }
+
+                                ],
+
+                                temperature=0.3
                             )
-                        },
 
-                        {
-                            "role": "user",
-                            "content": (
-                                f"News Title: {title}\n\n"
-                                f"News Content: {clean_summary}"
+                            st.info(
+                                response.choices[0].message.content
                             )
-                        }
 
-                    ],
+                        except Exception as e:
 
-                    temperature=0.3
-                )
-
-                st.info(
-                    response.choices[0].message.content
-                )
-
-            except Exception as e:
-
-                st.error(
-                    f"AI summary error: {e}"
-                )
+                            st.error(
+                                f"AI summary error: {e}"
+                            )
 
 
 with col2:
